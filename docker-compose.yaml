@@ -1,0 +1,47 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: election_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - election_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    image: vishalsagwal/election-portal-backend:latest
+    build:
+      context: .                
+      dockerfile: Dockerfile
+    container_name: election_backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: ${MONGO_URI}
+      SESSION_SECRET: ${SESSION_SECRET}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NODE_ENV: ${NODE_ENV}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - election_net
+
+volumes:
+  mongo_data:
+
+networks:
+  election_net:
+    driver: bridge
