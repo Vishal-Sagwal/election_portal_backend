@@ -30,7 +30,7 @@ router.get('/:id', async (req, res) => {
 });
 
 
-router.post('/', protect, adminOnly, async (req, res) => {
+router.post('/', protect, async (req, res) => {
   try {
     const candidate = await Candidate.create(req.body);
     res.status(201).json(candidate);
@@ -40,7 +40,7 @@ router.post('/', protect, adminOnly, async (req, res) => {
 });
 
 
-router.put('/:id', protect, adminOnly, async (req, res) => {
+router.put('/:id', protect, async (req, res) => {
   try {
     const candidate = await Candidate.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -53,7 +53,7 @@ router.put('/:id', protect, adminOnly, async (req, res) => {
 });
 
 
-router.patch('/:id/theme', protect, adminOnly, async (req, res) => {
+router.patch('/:id/theme', protect, async (req, res) => {
   try {
     const allowed = ['primary', 'secondary', 'accent', 'text', 'cardBg', 'gradient'];
     const theme = {};
@@ -73,7 +73,7 @@ router.patch('/:id/theme', protect, adminOnly, async (req, res) => {
 });
 
 
-router.delete('/:id', protect, adminOnly, async (req, res) => {
+router.delete('/:id', protect, async (req, res) => {
   try {
     await Candidate.findByIdAndDelete(req.params.id);
     await Comment.deleteMany({ candidate: req.params.id });
