@@ -17,7 +17,7 @@ router.get('/settings', async (req, res) => {
 });
 
 
-router.put('/settings', protect, async (req, res) => {
+router.put('/settings', protect, adminOnly, async (req, res) => {
   try {
     let settings = await Settings.findOne();
     if (!settings) settings = new Settings();
@@ -32,7 +32,7 @@ router.put('/settings', protect, async (req, res) => {
 });
  
 
-router.get('/results', protect, async (req, res) => {
+router.get('/results', protect, adminOnly, async (req, res) => {
   try {
     const settings = await Settings.findOne();
     const candidates = await Candidate.find().populate('party').sort({ votes: -1 });

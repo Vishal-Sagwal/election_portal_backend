@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
 });
 
 
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, adminOnly, async (req, res) => {
   try {
     const party = await Party.create(req.body);
     res.status(201).json(party);
@@ -25,7 +25,7 @@ router.post('/', protect, async (req, res) => {
 });
 
 
-router.put('/:id', protect, async (req, res) => {
+router.put('/:id', protect, adminOnly, async (req, res) => {
   try {
     const party = await Party.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!party) return res.status(404).json({ message: 'Party not found' });
@@ -36,7 +36,7 @@ router.put('/:id', protect, async (req, res) => {
 });
 
 
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {
     await Party.findByIdAndDelete(req.params.id);
     res.json({ message: 'Party deleted' });
